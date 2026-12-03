@@ -41,7 +41,14 @@ export default async function SubscriptionsPage() {
       board: sub.board,
       keyword: sub.keyword,
       category: sub.category,
-      articles: await listArticles({ board: sub.board, keyword: sub.keyword, category: sub.category, limit: 10 }),
+      author: sub.author,
+      articles: await listArticles({
+        board: sub.board,
+        keyword: sub.keyword,
+        category: sub.category,
+        author: sub.author,
+        limit: 10,
+      }),
     }))
   );
 
@@ -54,14 +61,23 @@ export default async function SubscriptionsPage() {
 
       <InviteNotice />
 
-      <form action={subscribeAction} className="mb-8 flex flex-col gap-2 sm:flex-row">
-        <input
-          type="text"
-          name="keyword"
-          required
-          placeholder="新增關鍵字,例如 iphone 17"
-          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-        />
+      <form action={subscribeAction} className="mb-2 flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            type="text"
+            name="keyword"
+            placeholder="關鍵字,例如 iphone 17"
+            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          />
+          <input
+            type="text"
+            name="author"
+            pattern="[A-Za-z0-9]{1,12}"
+            title="PTT ID(英文字母、數字,最多 12 字)"
+            placeholder="作者 PTT ID(選填)"
+            className="min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-48 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          />
+        </div>
         <div className="flex gap-2">
           <select
             name="board"
@@ -95,14 +111,17 @@ export default async function SubscriptionsPage() {
           </button>
         </div>
       </form>
+      <p className="mb-8 text-xs text-gray-500 dark:text-gray-400">
+        關鍵字、作者至少填一個。只填作者＝追蹤這個人在該看板的所有新文章；兩個都填＝這個人發的、標題又有關鍵字才通知。
+      </p>
 
       {subscriptions.length === 0 ? (
         <p className="text-sm text-gray-500 dark:text-gray-400">還沒有訂閱任何關鍵字。</p>
       ) : (
         <div className="flex flex-col gap-6">
-          {articlesByKeyword.map(({ board, keyword, category, articles }) => (
+          {articlesByKeyword.map(({ board, keyword, category, author, articles }) => (
             <section
-              key={`${board}|${keyword}|${category}`}
+              key={`${board}|${keyword}|${category}|${author}`}
               className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-3 dark:border-gray-800">
@@ -110,9 +129,16 @@ export default async function SubscriptionsPage() {
                   <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                     {board}
                   </span>
-                  <span className="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-                    {keyword}
-                  </span>
+                  {author && (
+                    <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-medium text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+                      作者 {author}
+                    </span>
+                  )}
+                  {keyword && (
+                    <span className="shrink-0 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                      {keyword}
+                    </span>
+                  )}
                   {category && (
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -132,6 +158,7 @@ export default async function SubscriptionsPage() {
                   <input type="hidden" name="board" value={board} />
                   <input type="hidden" name="keyword" value={keyword} />
                   <input type="hidden" name="category" value={category} />
+                  <input type="hidden" name="author" value={author} />
                   <button type="submit" className="text-xs text-red-600 hover:underline">
                     取消訂閱
                   </button>

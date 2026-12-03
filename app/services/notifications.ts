@@ -1,6 +1,6 @@
 import "server-only";
 import type { NewArticle } from "@/app/services/articles";
-import { findSubscriptionsForTitle } from "@/app/services/subscriptions";
+import { findSubscriptionsForArticle, type Subscription } from "@/app/services/subscriptions";
 
 const RETRIES = 3;
 const RETRY_DELAY_MS = 3000;
@@ -26,11 +26,16 @@ async function postWebhook(webhookUrl: string, content: string): Promise<void> {
   }
 }
 
+function describe(sub: Subscription): string {
+  const parts = [sub.author ? `作者 ${sub.author}` : "", sub.keyword].filter(Boolean).join(" + ");
+  return sub.category ? `${parts}（${sub.category}）` : parts;
+}
+
 export async function notifySubscribers(article: NewArticle): Promise<void> {
-  const matches = await findSubscriptionsForTitle(article.board, article.title);
+  const matches = await findSubscriptionsForArticle(article.board, article.title, article.author);
   if (matches.length === 0) return;
 
-  const keywords = [...new Set(matches.map((m) => (m.category ? `${m.keyword}（${m.category}）` : m.keyword)))];
+  const keywords = [...new Set(matches.map(describe))];
   const mentions = [...new Set(matches.map((m) => `<@${m.userId}>`))];
   const content = `🔔 PTT ${article.board} 新文章符合「${keywords.join("、")}」 ${mentions.join(" ")}\n${article.title}\n${article.url}`;
 

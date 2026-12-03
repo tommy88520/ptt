@@ -50,6 +50,16 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- author：追蹤特定作者（PTT ID，存小寫）；'' = 不限作者。keyword 可以是 ''（只追作者）
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_name = 'subscriptions' AND column_name = 'author') THEN
+    ALTER TABLE subscriptions ADD COLUMN author TEXT NOT NULL DEFAULT '';
+    ALTER TABLE subscriptions DROP CONSTRAINT subscriptions_pkey;
+    ALTER TABLE subscriptions ADD PRIMARY KEY (user_id, board, keyword, category, author);
+  END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS page_views (
   path   TEXT NOT NULL,
   date   DATE NOT NULL,

@@ -49,15 +49,20 @@ export async function listArticles(options: {
   board: string;
   keyword?: string;
   category?: Category;
+  author?: string;
   limit: number;
 }): Promise<Article[]> {
-  const { board, keyword, category, limit } = options;
+  const { board, keyword, category, author, limit } = options;
   const params: (string | number)[] = [board];
   const conditions = ["board = $1"];
 
   if (keyword) {
     params.push(keyword);
     conditions.push(`strpos(lower(title), lower($${params.length})) > 0`);
+  }
+  if (author) {
+    params.push(author);
+    conditions.push(`lower(author) = lower($${params.length})`);
   }
   if (category) {
     params.push(CATEGORY_TITLE_PATTERNS[category]);
